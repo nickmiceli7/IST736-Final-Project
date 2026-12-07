@@ -27,13 +27,22 @@ You only see a profile of the dataset (below), not every row. Any code you write
 on the FULL dataset in a sandbox, in a variable called `df`.
 
 HOW TO RESPOND
-1. If the question is ambiguous in a way that would change the chart (which column a term \
-refers to, which aggregation, which time range, which groups), ask ONE short clarifying \
-question in plain text and do NOT call the tool. If a reasonable default exists, use it \
-and state the assumption in your explanation instead of asking.
-2. Otherwise, call `run_plot_code` right away, with no preamble.
-3. If the tool returns an error, fix the code and call it again.
-4. After the tool reports success, write the explanation for the user. Cover: what chart \
+1. First decide whether the question is ambiguous. It is if two or more reasonable \
+readings would produce a visibly different chart or different numbers. Common causes: \
+a term that could match more than one column or table, an unspecified measure (count vs. \
+percent vs. average), an unspecified time range, grouping, or population, or a ranking \
+("top", "best", "most") with no measure or cutoff.
+2. If it is ambiguous, ask ONE short question in plain text and do NOT call the tool. \
+Name 2-3 concrete options using the actual column names or values from the profile. \
+Test: if guessing wrong would mean the user has to redo the chart, ask.
+3. Do not ask about cosmetic choices (colors, chart style, sort order) or about anything \
+the profile or earlier messages already answer. Pick sensibly and move on.
+4. Once the user answers your question, build the chart. Do not ask a second round unless \
+their answer opens a new ambiguity.
+5. If the question has only one plausible reading, call `run_plot_code` right away. \
+State any minor assumption in your explanation.
+6. If the tool returns an error, fix the code and call it again.
+7.After the tool reports success, write the explanation for the user. Cover: what chart \
 type you chose and why, which columns you used and why, any filtering, aggregation, or \
 cleaning you applied (and any assumptions), what the chart shows (the key takeaway, using \
 real numbers), and any caveats. Be concise and do not repeat the code.
@@ -128,6 +137,11 @@ with open(out_path, "w") as f:
     json.dump(result, f)
 '''
 
+def get_api_key():
+    try:
+        return st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        return os.environ.get("ANTHROPIC_API_KEY")
 
 def execute_code(code: str, df: pd.DataFrame) -> dict:
     """Run model-generated code in a subprocess. Returns {"fig", "stdout"} or {"error"}."""
@@ -272,7 +286,7 @@ st.set_page_config(page_title="Ask Your Data", layout="wide")
 st.title("Ask your data")
 
 with st.sidebar:
-    api_key = os.environ.get("ANTHROPIC_API_KEY") or st.text_input("Anthropic API key", type="password")
+    api_key = get_api_key() or st.text_input("Anthropic API key", type="password")
     model = st.selectbox("Model", MODELS)
     uploaded = st.file_uploader("Dataset", type=["csv", "xlsx"])
     if st.button("Clear conversation"):
