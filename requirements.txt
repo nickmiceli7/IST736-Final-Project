@@ -1,0 +1,7 @@
+streamlit
+anthropic
+pandas
+numpy
+scipy
+plotly
+openpyxl
