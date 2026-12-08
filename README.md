@@ -31,7 +31,7 @@ Each user turn follows this flow:
 3. **Run on the full data.** The code runs in a subprocess against the full dataframe. The resulting figure, or the traceback if it fails, goes back to Claude. On errors, Claude retries up to a fixed cap.
 4. **Explain.** After the chart renders, Claude explains the chart type it chose, which columns it used and why.
 
-**Model:** <Claude-Sonnet-5-5, Claude-Opus-5-5, or Claude-Haiku-5-5, > via the Anthropic API (tool use).
+**Model:** Claude-Sonnet-5-5, Claude-Opus-5-5, or Claude-Haiku-5-5 via the Anthropic API (tool use).
 **Stack:** Python, Streamlit, Plotly, pandas.
 
 **A note on safety:** the app executes LLM-generated code. It runs in a separate subprocess rather than in the app process. Treat it as a course project, not a hardened service, and do not upload sensitive data.
@@ -90,5 +90,5 @@ The app was evaluated with a fixed set of **15 questions** in [`<Testing/eval_qu
 
 ## Author
 
-<Dominick Miceli> - Syracuse University, School of Information Studies
+Dominick Miceli - Syracuse University, School of Information Studies
 Course: IST736, Fall 2026 (Instructor: Bei Yu)
